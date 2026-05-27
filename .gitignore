@@ -1,0 +1,16 @@
+# macOS
+.DS_Store
+
+# IDE
+.vscode/
+.idea/
+
+# Logs
+*.log
+
+# Node modules (just in case)
+node_modules/
+
+# Python
+__pycache__/
+*.pyc

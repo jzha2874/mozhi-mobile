@@ -1,0 +1,495 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>会立方 · Demo</title>
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <div class="stage">
+    <!-- 说明面板 -->
+    <aside class="info-panel">
+      <h1>会立方 · 会议室预定 Demo</h1>
+      <p class="hint">页面层级：<br>
+        <b>首页 → 预定会议室</b>（含日/周视图，可筛选）<br>
+        <b>预定会议室 → 选时段 → 提交预定</b>（含会务勾选）<br>
+        <b>首页 → 会议室管理 → 编辑会议室</b><br>
+        <b>首页 → 会务需求</b>（基础版需升级，<a href="#" id="bypass-upgrade" style="color:#1d6fde">点这里跳过升级看 demo</a>）
+      </p>
+      <div class="legend">
+        <div class="legend-title">周视图色块图例</div>
+        <div class="legend-row"><span class="dot lvl-0"></span> 全天空闲</div>
+        <div class="legend-row"><span class="dot lvl-1"></span> 少量占用 &lt; 30%</div>
+        <div class="legend-row"><span class="dot lvl-2"></span> 部分占用 30~70%</div>
+        <div class="legend-row"><span class="dot lvl-3"></span> 基本占满 &gt; 70%</div>
+      </div>
+      <div class="nav-tips">
+        <div class="tip-title">本次更新</div>
+        <ul>
+          <li>周视图「筛选」打开多维筛选弹层</li>
+          <li>首页加入「会务需求」管理入口</li>
+          <li>员工提交预定页可多选会务项</li>
+          <li>详情页点空闲时段进入提交预定</li>
+        </ul>
+      </div>
+    </aside>
+
+    <div class="phone">
+      <div class="phone-notch"></div>
+      <div class="status-bar">
+        <span class="time">17:21</span>
+        <span class="status-icons">··!! 🔋 71</span>
+      </div>
+
+      <!-- ============ 页面 0: 首页 ============ -->
+      <section class="screen" id="screen-home">
+        <header class="nav nav-home">
+          <span class="nav-back-placeholder"></span>
+          <span class="nav-title">会立方</span>
+          <span class="nav-more">··· ⊙</span>
+        </header>
+
+        <div class="home-banner">
+          <div class="banner-logo">M 会立方</div>
+          <div class="banner-title">客户服务</div>
+        </div>
+
+        <div class="home-menu-group">
+          <div class="home-menu" data-target="screen-list">
+            <span class="menu-icon">📅</span><span class="menu-text">预定会议室</span><span class="chevron">›</span>
+          </div>
+          <div class="home-menu">
+            <span class="menu-icon">📋</span><span class="menu-text">我预定的会议</span><span class="chevron">›</span>
+          </div>
+          <div class="home-menu">
+            <span class="menu-icon">👤</span><span class="menu-text">我参与的会议</span><span class="chevron">›</span>
+          </div>
+        </div>
+
+        <div class="home-menu-group">
+          <div class="home-menu">
+            <span class="menu-icon">💺</span><span class="menu-text">预约工位</span><span class="chevron">›</span>
+          </div>
+          <div class="home-menu">
+            <span class="menu-icon">🕒</span><span class="menu-text">我预约的工位</span><span class="chevron">›</span>
+          </div>
+        </div>
+
+        <div class="home-menu-group">
+          <div class="home-menu">
+            <span class="menu-icon">🧬</span><span class="menu-text">我的信息</span><span class="chevron">›</span>
+          </div>
+          <div class="home-menu">
+            <span class="menu-icon">🏢</span><span class="menu-text">组织管理</span><span class="chevron">›</span>
+          </div>
+          <div class="home-menu" data-target="screen-manage">
+            <span class="menu-icon">🖥️</span><span class="menu-text">会议室管理</span><span class="chevron">›</span>
+          </div>
+          <div class="home-menu">
+            <span class="menu-icon">📤</span><span class="menu-text">会议记录导出</span><span class="chevron">›</span>
+          </div>
+          <div class="home-menu" id="entry-services">
+            <span class="menu-icon">☕</span>
+            <span class="menu-text">会务需求</span>
+            <span class="upgrade-tag">VIP</span>
+            <span class="chevron">›</span>
+          </div>
+        </div>
+      </section>
+
+      <!-- ============ 页面 1: 预定会议室列表 ============ -->
+      <section class="screen hidden" id="screen-list">
+        <header class="nav">
+          <span class="nav-back" data-back="screen-home">‹</span>
+          <span class="nav-title">预定会议室</span>
+          <span class="nav-more">··· ⊙</span>
+        </header>
+
+        <div class="search-bar">
+          <span class="search-icon">🔍</span>
+          <input type="text" placeholder="搜索会议室名称" />
+        </div>
+
+        <div class="view-tabs">
+          <button class="tab active" data-view="day">日视图</button>
+          <button class="tab" data-view="week">周视图</button>
+        </div>
+
+        <div class="filter-row" id="filter-day">
+          <button class="filter">05-25 ▾</button>
+          <button class="filter">空间 ▾</button>
+          <button class="filter">设施 ▾</button>
+          <button class="filter">人数 ▾</button>
+          <button class="filter reset">重置</button>
+        </div>
+
+        <div class="week-nav hidden" id="filter-week">
+          <button class="week-arrow" id="prev-week">‹</button>
+          <div class="week-range" id="week-range">5月26日 - 6月1日</div>
+          <button class="week-arrow" id="next-week">›</button>
+          <button class="filter sm" id="open-week-filter">
+            筛选<span id="filter-badge" class="filter-badge hidden">0</span> ▾
+          </button>
+        </div>
+
+        <div class="list" id="list-day"></div>
+        <div class="list hidden" id="list-week"></div>
+
+        <button class="fab" data-target="screen-home">首页</button>
+
+        <!-- 周视图筛选弹层 -->
+        <div class="sheet-mask hidden" id="week-filter-sheet">
+          <div class="sheet">
+            <div class="sheet-header">
+              <span class="sheet-cancel" id="wf-cancel">取消</span>
+              <span class="sheet-title">筛选</span>
+              <span class="sheet-confirm" id="wf-confirm">确定</span>
+            </div>
+            <div class="sheet-body">
+
+              <div class="filter-group">
+                <div class="filter-group-title">空间</div>
+                <div class="filter-chips" data-group="space">
+                  <span class="chip" data-val="">全部</span>
+                  <span class="chip" data-val="新空间">新空间</span>
+                  <span class="chip" data-val="A栋">A栋</span>
+                  <span class="chip" data-val="B栋">B栋</span>
+                </div>
+              </div>
+
+              <div class="filter-group">
+                <div class="filter-group-title">设施 <span class="filter-multi">可多选</span></div>
+                <div class="filter-chips multi" data-group="facility">
+                  <span class="chip" data-val="电视">电视</span>
+                  <span class="chip" data-val="白板">白板</span>
+                  <span class="chip" data-val="投影仪">投影仪</span>
+                  <span class="chip" data-val="音响">音响</span>
+                  <span class="chip" data-val="麦克风">麦克风</span>
+                  <span class="chip" data-val="视频会议系统">视频会议</span>
+                </div>
+              </div>
+
+              <div class="filter-group">
+                <div class="filter-group-title">人数</div>
+                <div class="filter-chips" data-group="capacity">
+                  <span class="chip" data-val="">不限</span>
+                  <span class="chip" data-val="1-4">1~4 人</span>
+                  <span class="chip" data-val="5-10">5~10 人</span>
+                  <span class="chip" data-val="11-20">11~20 人</span>
+                  <span class="chip" data-val="20+">20 人以上</span>
+                </div>
+              </div>
+
+              <div class="filter-group">
+                <div class="filter-group-title">时段空闲 <span class="filter-multi">本周内有此时段空闲的会议室</span></div>
+                <div class="filter-chips multi" data-group="freeSlot">
+                  <span class="chip" data-val="morning">上午 9:00-12:00</span>
+                  <span class="chip" data-val="afternoon">下午 14:00-17:00</span>
+                  <span class="chip" data-val="evening">晚间 18:00-21:00</span>
+                </div>
+              </div>
+
+            </div>
+            <button class="sheet-reset" id="wf-reset">重置全部筛选</button>
+          </div>
+        </div>
+      </section>
+
+      <!-- ============ 页面 2: 单会议室周详情 ============ -->
+      <section class="screen hidden" id="screen-detail">
+        <header class="nav">
+          <span class="nav-back" data-back="screen-list">‹</span>
+          <span class="nav-title" id="detail-title">大会议室</span>
+          <span class="nav-more">··· ⊙</span>
+        </header>
+
+        <div class="detail-header">
+          <div class="detail-meta" id="detail-meta">10人 · 投影/电视</div>
+          <div class="week-nav inline">
+            <button class="week-arrow">‹</button>
+            <div class="week-range">5月26日 - 6月1日</div>
+            <button class="week-arrow">›</button>
+          </div>
+        </div>
+
+        <div class="hour-scale">
+          <span></span>
+          <div class="hours">
+            <span>7</span><span>9</span><span>11</span><span>13</span>
+            <span>15</span><span>17</span><span>19</span><span>21</span><span>23</span>
+          </div>
+        </div>
+
+        <div class="day-rows" id="day-rows"></div>
+        <div class="detail-tip">点击空闲时段（浅灰）发起预约</div>
+      </section>
+
+      <!-- ============ 升级提示弹窗 ============ -->
+      <div class="popup-mask hidden" id="upgrade-popup">
+        <div class="popup upgrade-popup">
+          <div class="upgrade-icon">⭐</div>
+          <h3>会务需求功能</h3>
+          <p class="upgrade-desc">该功能为<b>专业版/旗舰版</b>专属<br>升级后可：</p>
+          <ul class="upgrade-feats">
+            <li>✓ 自定义茶水、纸抽等会务项</li>
+            <li>✓ 员工预定时一键勾选</li>
+            <li>✓ 自动汇总到行政待办</li>
+          </ul>
+          <button class="upgrade-btn">立即升级</button>
+          <button class="upgrade-cancel">暂不升级</button>
+        </div>
+      </div>
+
+      <!-- ============ 页面 3: 会议室管理 ============ -->
+      <section class="screen hidden" id="screen-manage">
+        <header class="nav">
+          <span class="nav-back" data-back="screen-home">‹</span>
+          <span class="nav-title">会议室管理</span>
+          <span class="nav-more">··· ⊙</span>
+        </header>
+
+        <div class="manage-toolbar">
+          <button class="add-room-btn">+ 添加会议室</button>
+          <div class="search-bar inline-search">
+            <span class="search-icon">🔍</span>
+            <input type="text" placeholder="搜索会议室名称" />
+          </div>
+          <div class="filter-row tight">
+            <button class="filter">空间 ▾</button>
+            <button class="filter">设施 ▾</button>
+            <button class="filter">人数 ▾</button>
+            <button class="filter reset">重置</button>
+          </div>
+        </div>
+
+        <div class="list" id="list-manage"></div>
+        <button class="fab" data-target="screen-home">首页</button>
+      </section>
+
+      <!-- ============ 页面 4: 编辑会议室 ============ -->
+      <section class="screen hidden" id="screen-edit">
+        <header class="nav">
+          <span class="nav-back" data-back="screen-manage">‹</span>
+          <span class="nav-title">编辑会议室</span>
+          <span class="nav-more">··· ⊙</span>
+        </header>
+
+        <div class="edit-body">
+          <div class="form-section-title">会议室信息</div>
+          <div class="form-card">
+            <div class="form-row">
+              <span class="form-label"><span class="required">*</span>名称</span>
+              <input class="form-input" id="edit-name" type="text" value="1" />
+            </div>
+            <div class="form-row">
+              <span class="form-label">人数</span>
+              <div class="stepper">
+                <button class="stepper-btn" id="num-minus">−</button>
+                <span class="stepper-val" id="num-val">1</span>
+                <button class="stepper-btn" id="num-plus">+</button>
+              </div>
+            </div>
+            <div class="form-row clickable">
+              <span class="form-label"><span class="required">*</span>空间</span>
+              <span class="form-value">新空间 <span class="chevron">›</span></span>
+            </div>
+            <div class="form-row clickable" id="open-facility">
+              <span class="form-label">设施</span>
+              <span class="form-value" id="facility-summary">电视 / 白板 <span class="chevron">›</span></span>
+            </div>
+          </div>
+
+          <div class="form-section-title">会议室设置</div>
+          <div class="form-card">
+            <div class="form-row">
+              <div>
+                <div class="form-label">开放预定</div>
+                <div class="form-hint">开放预定时，组织成员可以预定该会议室</div>
+              </div>
+              <label class="switch">
+                <input type="checkbox" checked />
+                <span class="slider"></span>
+              </label>
+            </div>
+            <div class="form-row clickable">
+              <span class="form-label">预定范围</span>
+              <span class="form-value">全员 <span class="chevron">›</span></span>
+            </div>
+          </div>
+        </div>
+
+        <button class="fab" data-target="screen-home">首页</button>
+        <button class="primary-bottom-btn">保存</button>
+
+        <div class="sheet-mask hidden" id="facility-sheet">
+          <div class="sheet">
+            <div class="sheet-header">
+              <span class="sheet-cancel" id="facility-cancel">取消</span>
+              <span class="sheet-title">选择设施</span>
+              <span class="sheet-confirm" id="facility-confirm">确定</span>
+            </div>
+            <div class="sheet-hint">可多选 · 新增「投影仪」「音响」</div>
+            <div class="facility-list" id="facility-list"></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ============ 页面 5: 时段选择（半屏） ============ -->
+      <section class="screen hidden" id="screen-slot">
+        <header class="nav">
+          <span class="nav-back" data-back="screen-list">‹</span>
+          <span class="nav-title">预定会议室</span>
+          <span class="nav-more">··· ⊙</span>
+        </header>
+
+        <!-- 上半部分：保留列表的"虚化"截图，强调这是从列表唤起的浮层 -->
+        <div class="slot-bg">
+          <div class="search-bar">
+            <span class="search-icon">🔍</span>
+            <input type="text" placeholder="搜索会议室名称" disabled />
+          </div>
+          <div class="filter-row">
+            <button class="filter">05-25 ▾</button>
+            <button class="filter">空间 ▾</button>
+            <button class="filter">设施 ▾</button>
+            <button class="filter">人数 ▾</button>
+            <button class="filter reset">重置</button>
+          </div>
+          <div class="slot-room-card">
+            <div class="room-name" id="slot-room-name">1</div>
+            <div class="room-meta" id="slot-room-meta">1人 · 电视/白板</div>
+          </div>
+        </div>
+
+        <!-- 下半部分：时段选择面板 -->
+        <div class="slot-panel">
+          <div class="slot-list" id="slot-list"></div>
+          <button class="primary-bottom-btn" id="slot-next" disabled>下一步</button>
+        </div>
+      </section>
+
+      <!-- ============ 页面 6: 提交预定 ============ -->
+      <section class="screen hidden" id="screen-booking">
+        <header class="nav">
+          <span class="nav-back" data-back="screen-slot">‹</span>
+          <span class="nav-title">预定会议室</span>
+          <span class="nav-more">··· ⊙</span>
+        </header>
+
+        <div class="booking-body">
+          <div class="form-card">
+            <div class="form-row">
+              <span class="form-label">会议室</span>
+              <span class="form-value" id="booking-room">大会议室</span>
+            </div>
+            <div class="form-row clickable">
+              <span class="form-label">日期</span>
+              <span class="form-value" id="booking-date">2026-05-25 <span class="chevron">›</span></span>
+            </div>
+            <div class="form-row clickable">
+              <span class="form-label">时间</span>
+              <span class="form-value" id="booking-time">17:30 - 18:00 <span class="chevron">›</span></span>
+            </div>
+          </div>
+
+          <div class="form-card">
+            <div class="form-row">
+              <span class="form-label">主题</span>
+              <input class="form-input" type="text" value="kimmy预约的会议" />
+            </div>
+          </div>
+
+          <div class="form-card">
+            <div class="form-row">
+              <span class="form-label">参与人</span>
+              <span class="form-value">1人 <span class="plus-btn">+</span></span>
+            </div>
+            <div class="form-row attendee-row">
+              <span class="attendee-tag">kimmy</span>
+            </div>
+          </div>
+
+          <!-- 会务需求 -->
+          <div class="form-card">
+            <div class="form-row clickable" id="open-services">
+              <span class="form-label">会务需求</span>
+              <span class="form-value" id="services-summary">无 <span class="chevron">›</span></span>
+            </div>
+            <div class="services-preview hidden" id="services-preview"></div>
+          </div>
+        </div>
+
+        <button class="fab" data-target="screen-home">首页</button>
+        <button class="primary-bottom-btn" id="submit-booking">提交预定</button>
+
+        <!-- 会务需求选择弹层 -->
+        <div class="sheet-mask hidden" id="services-sheet">
+          <div class="sheet">
+            <div class="sheet-header">
+              <span class="sheet-cancel" id="services-cancel">取消</span>
+              <span class="sheet-title">选择会务需求</span>
+              <span class="sheet-confirm" id="services-confirm">确定</span>
+            </div>
+            <div class="sheet-hint">可多选 · 由管理员维护</div>
+            <div class="facility-list" id="services-list"></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ============ 页面 6: 会务需求管理 ============ -->
+      <section class="screen hidden" id="screen-services">
+        <header class="nav">
+          <span class="nav-back" data-back="screen-home">‹</span>
+          <span class="nav-title">会务需求</span>
+          <span class="nav-more">··· ⊙</span>
+        </header>
+
+        <div class="services-admin-body">
+          <div class="services-tip">
+            管理员可在此添加 / 启停会务项，启用后员工预定时可勾选。
+          </div>
+
+          <div class="form-section-title">会务项</div>
+          <div class="form-card" id="services-admin-list"></div>
+
+          <button class="add-service-btn" id="add-service">＋ 新增会务项</button>
+        </div>
+
+        <button class="fab" data-target="screen-home">首页</button>
+
+        <!-- 新增/编辑会务项弹层 -->
+        <div class="sheet-mask hidden" id="service-edit-sheet">
+          <div class="sheet">
+            <div class="sheet-header">
+              <span class="sheet-cancel" id="se-cancel">取消</span>
+              <span class="sheet-title" id="se-title">新增会务项</span>
+              <span class="sheet-confirm" id="se-confirm">保存</span>
+            </div>
+            <div class="sheet-body">
+              <div class="form-row">
+                <span class="form-label">名称</span>
+                <input class="form-input" id="se-name" type="text" placeholder="如 热茶水" />
+              </div>
+              <div class="form-row">
+                <div>
+                  <div class="form-label">启用</div>
+                  <div class="form-hint">仅启用项才会出现在员工预定页</div>
+                </div>
+                <label class="switch">
+                  <input type="checkbox" id="se-enabled" checked />
+                  <span class="slider"></span>
+                </label>
+              </div>
+            </div>
+            <button class="sheet-reset danger" id="se-delete">删除该项</button>
+          </div>
+        </div>
+
+      </section>
+    </div>
+  </div>
+
+  <script src="app.js"></script>
+</body>
+</html>
